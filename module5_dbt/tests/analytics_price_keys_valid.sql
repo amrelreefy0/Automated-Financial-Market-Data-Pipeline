@@ -1,0 +1,1 @@
+select symbol, trade_date from {{ source('analytics_core','fact_daily_prices') }} where symbol is null or trim(symbol) = '' or trade_date is null or upper(trim(symbol)) !~ '^[A-Z0-9][A-Z0-9.^=-]{0,14}$'

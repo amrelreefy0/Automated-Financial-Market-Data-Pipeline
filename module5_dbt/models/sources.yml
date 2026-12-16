@@ -1,0 +1,22 @@
+version: 2
+sources:
+  - name: analytics_core
+    schema: analytics
+    description: Existing curated tables populated by the team's Python transformation step. dbt reads these tables and does not recreate them.
+    tables:
+      - name: dim_companies
+        columns:
+          - name: symbol
+            tests: [not_null, unique]
+          - name: company_name
+            tests: [not_null]
+      - name: fact_daily_prices
+        columns:
+          - name: symbol
+            tests:
+              - not_null
+              - relationships:
+                  to: source('analytics_core', 'dim_companies')
+                  field: symbol
+          - name: trade_date
+            tests: [not_null]

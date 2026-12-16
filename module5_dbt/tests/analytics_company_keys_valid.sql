@@ -1,0 +1,1 @@
+select symbol from {{ source('analytics_core','dim_companies') }} where symbol is null or trim(symbol) = '' or upper(trim(symbol)) !~ '^[A-Z0-9][A-Z0-9.^=-]{0,14}$' or lower(trim(symbol)) in ('nan','null','none','n/a','na','undefined')

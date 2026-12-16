@@ -1,0 +1,20 @@
+version: 2
+models:
+  - name: advanced_stock_analytics
+    description: Advanced SQL metrics using CTEs, LAG and AVG OVER on the curated fact table.
+    columns:
+      - name: symbol
+        tests: [not_null]
+      - name: trade_date
+        tests: [not_null]
+  - name: data_quality_report
+    description: Data quality summary for the curated analytics tables.
+    columns:
+      - name: check_name
+        tests: [not_null, unique]
+      - name: table_name
+        tests: [not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['PASS', 'FAIL']
