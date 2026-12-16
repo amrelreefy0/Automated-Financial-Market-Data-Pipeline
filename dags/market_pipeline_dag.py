@@ -23,22 +23,22 @@ with DAG(
 
     check_environment = BashOperator(
         task_id="check_project_environment",
-        bash_command="cd /opt/airflow/project && python --version && dbt --version && test -f extract.py && test -f load_to_postgres.py",
+        bash_command="cd /opt/airflow/project && python --version && dbt --version && test -f src/market_pipeline/extract.py && test -f src/market_pipeline/load_to_postgres.py",
     )
 
     extract_raw_data = BashOperator(
         task_id="extract_and_load_raw",
-        bash_command="cd /opt/airflow/project && python extract.py",
+        bash_command="cd /opt/airflow/project && python src/market_pipeline/extract.py",
     )
 
     python_transform = BashOperator(
         task_id="clean_transform_and_load_analytics",
-        bash_command="cd /opt/airflow/project && python load_to_postgres.py",
+        bash_command="cd /opt/airflow/project && python src/market_pipeline/load_to_postgres.py",
     )
 
     dbt_quality_and_analytics = BashOperator(
         task_id="dbt_quality_checks_and_advanced_sql",
-        bash_command="cd /opt/airflow/project/module5_dbt && dbt build --profiles-dir .",
+        bash_command="cd /opt/airflow/project/dbt && dbt build --profiles-dir .",
     )
 
     pipeline_complete = BashOperator(

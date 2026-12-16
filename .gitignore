@@ -14,10 +14,10 @@ logs/
 airflow.cfg
 
 # dbt generated files and local credentials
-module5_dbt/target/
-module5_dbt/logs/
-module5_dbt/dbt_packages/
-module5_dbt/.user.yml
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
 
 # Jupyter and editor files
 .ipynb_checkpoints/

@@ -4,8 +4,8 @@
 
 The project has a single owner for each stage. The existing Python scripts remain responsible for extraction and transformation. Module 5 does not clean raw data again and does not rebuild or overwrite the team's curated tables.
 
-1. `extract.py` downloads daily market data and appends it to `raw.prices`; company metadata is upserted into `raw.companies`.
-2. `load_to_postgres.py` reads `raw`, cleans and deduplicates records, calculates the agreed technical indicators, and upserts `analytics.dim_companies` and `analytics.fact_daily_prices`.
+1. `src/market_pipeline/extract.py` downloads daily market data and appends it to `raw.prices`; company metadata is upserted into `raw.companies`.
+2. `src/market_pipeline/load_to_postgres.py` reads `raw`, cleans and deduplicates records, calculates the agreed technical indicators, and upserts `analytics.dim_companies` and `analytics.fact_daily_prices`.
 3. dbt reads only `analytics.dim_companies` and `analytics.fact_daily_prices`. It runs data-quality tests and creates two Module 5 outputs in the existing `analytics` schema: `advanced_stock_analytics` (view) and `data_quality_report` (table).
 4. Airflow runs these stages in that order.
 
@@ -28,9 +28,9 @@ The report checks null/blank/corrupted company symbols, blank company names, dup
 Set `DB_HOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` for the PostgreSQL database. Then from the project root run:
 
 ```bash
-python extract.py
-python load_to_postgres.py
-cd module5_dbt
+python src/market_pipeline/extract.py
+python src/market_pipeline/load_to_postgres.py
+cd dbt
 dbt debug --profiles-dir .
 dbt build --profiles-dir .
 ```

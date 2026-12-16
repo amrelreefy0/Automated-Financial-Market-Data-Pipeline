@@ -4,9 +4,9 @@ An end-to-end automated batch data engineering pipeline for extracting, cleaning
 
 ## Architecture Overview
 
-1. **Extraction (`extract.py`):** Loads environment variables via `python-dotenv`, pulls daily (`1d`) OHLCV, dividends, and stock splits from `yfinance` up to the last completed US market session (`America/New_York`, 19:00 cutoff) using a **5-day overlap watermark** (`OVERLAP_DAYS = 5`), retry backoff, company metadata upsert into `raw.companies`, and run auditing in `raw.extract_runs`.
-2. **Cleaning & Feature Engineering (`load_to_postgres.py`):** Loads environment variables via `python-dotenv`, reads `raw.prices`, standardizes symbols/dates, filters invalid prices (`open/high/low/close/adj_close > 0`, `high >= low`), deduplicates `(symbol, trade_date)` keeping the newest ingestion, computes technical indicators (`daily_return`, `sma_20`, `ema_20`, `volume_ma_20`, `volume_std_20`, `volume_ratio`, `volatility_20d`), and upserts `analytics.dim_companies` and `analytics.fact_daily_prices`.
-3. **Data Quality & SQL Models (`module5_dbt/`):** Runs **13 automated quality checks** (`13/13 PASS`, `0` failed rows) in the `analytics` schema without altering core tables, building `analytics.data_quality_report` (table) and `analytics.advanced_stock_analytics` (view with `LAG()`, rolling `AVG() OVER()`, and `ROW_NUMBER()`).
+1. **Extraction (`src/market_pipeline/extract.py`):** Loads environment variables via `python-dotenv`, pulls daily (`1d`) OHLCV, dividends, and stock splits from `yfinance` up to the last completed US market session (`America/New_York`, 19:00 cutoff) using a **5-day overlap watermark** (`OVERLAP_DAYS = 5`), retry backoff, company metadata upsert into `raw.companies`, and run auditing in `raw.extract_runs`.
+2. **Cleaning & Feature Engineering (`src/market_pipeline/load_to_postgres.py`):** Loads environment variables via `python-dotenv`, reads `raw.prices`, standardizes symbols/dates, filters invalid prices (`open/high/low/close/adj_close > 0`, `high >= low`), deduplicates `(symbol, trade_date)` keeping the newest ingestion, computes technical indicators (`daily_return`, `sma_20`, `ema_20`, `volume_ma_20`, `volume_std_20`, `volume_ratio`, `volatility_20d`), and upserts `analytics.dim_companies` and `analytics.fact_daily_prices`.
+3. **Data Quality & SQL Models (`dbt/`):** Runs **13 automated quality checks** (`13/13 PASS`, `0` failed rows) in the `analytics` schema without altering core tables, building `analytics.data_quality_report` (table) and `analytics.advanced_stock_analytics` (view with `LAG()`, rolling `AVG() OVER()`, and `ROW_NUMBER()`).
 4. **Orchestration (`dags/market_pipeline_dag.py` & Docker):** Runs on Airflow `2.10.2` via Docker Compose on schedule `0 22 * * 1-5` (weekdays 22:00 UTC) across 5 sequential tasks:
    - `check_project_environment`
    - `extract_and_load_raw`
@@ -26,9 +26,9 @@ The project uses `.env` (excluded from Git via `.gitignore`) and provides `.env.
 ## Team Roles
 
 - **Amr Ahmed (Team Leader & Automation):** Docker Compose, environment configuration, Airflow DAG orchestration, repository & automation workflow.
-- **Mohamed Emad:** Data extraction (`extract.py`), watermark & 5-day overlap logic, `raw` ingestion.
-- **Mayar Abdelaziz:** Data cleaning, deduplication, and indicator calculations (`load_to_postgres.py`).
-- **Hassan Mohamed:** PostgreSQL database schema design (`schema.sql`), `raw` and `analytics` star schema.
+- **Mohamed Emad:** Data extraction (`src/market_pipeline/extract.py`), watermark & 5-day overlap logic, `raw` ingestion.
+- **Mayar Abdelaziz:** Data cleaning, deduplication, and indicator calculations (`src/market_pipeline/load_to_postgres.py`).
+- **Hassan Mohamed:** PostgreSQL database schema design (`sql/schema.sql`), `raw` and `analytics` star schema.
 - **Kholoud Mahmoud:** `dbt` quality checks (13/13 PASS), `data_quality_report`, and `advanced_stock_analytics`.
 - **Rahma Mohamed:** Power BI dashboards and visual analytics.
 
@@ -42,6 +42,6 @@ cp .env.example .env
 docker compose up -d --build
 
 # 3. Or run stages locally with environment variables set in .env
-python extract.py
-python load_to_postgres.py
-cd module5_dbt && dbt build --profiles-dir .
+python src/market_pipeline/extract.py
+python src/market_pipeline/load_to_postgres.py
+cd dbt && dbt build --profiles-dir .

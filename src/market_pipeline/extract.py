@@ -14,9 +14,9 @@ Connection settings come from environment variables:
   PGHOST (localhost) PGPORT (5432) PGDATABASE (market) PGUSER (postgres) PGPASSWORD (postgres)
 
 Examples
-    python extract.py --tickers AAPL MSFT NVDA   # small test
-    python extract.py                            # all tickers
-    python extract.py --start 2001-01-01         # full reload
+    python src/market_pipeline/extract.py --tickers AAPL MSFT NVDA   # small test
+    python src/market_pipeline/extract.py                            # all tickers
+    python src/market_pipeline/extract.py --start 2001-01-01         # full reload
 """
 
 import argparse
